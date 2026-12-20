@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- Interface principale de l'exercice 16 (voir slide TP 44). -->
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des personnes</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Conteneur principal de la mini-application. -->
+    <main class="container">
+        <h1>Gestion des personnes</h1>
+
+        <!-- Tableau affichant les données retournées par dataJson.php. -->
+        <table id="persons-table">
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Points</th>
+                </tr>
+            </thead>
+            <tbody id="persons-body"></tbody>
+            <tfoot>
+                <tr>
+                    <td id="person-count" colspan="3">0 ligne(s)</td>
+                    <td id="total-points">Total points: 0</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <!-- Liens vers les routes du CRUD demandées dans le TP. -->
+        <nav class="actions" aria-label="Actions sur les personnes">
+            <a class="button table-button" href="dataJson.php">Console Tableau</a>
+            <a class="button delete-button" href="formDelete.php">Supprimer</a>
+            <a class="button update-button" href="formUpdate.php">Modifier</a>
+            <a class="button add-button" href="formAdd.php">Ajouter</a>
+        </nav>
+    </main>
+
+    <script>
+        // Chargement JSON de la table person (exercice 16).
+        async function loadPersons() {
+            try {
+                const response = await fetch("dataJson.php");
+                if (!response.ok) {
+                    throw new Error("Impossible de charger les personnes");
+                }
+
+                const persons = await response.json();
+                const tableBody = document.getElementById("persons-body");
+                tableBody.innerHTML = "";
+
+                let totalPoints = 0;
+                persons.forEach(function (person) {
+                    const row = document.createElement("tr");
+                    row.innerHTML =
+                        "<td>" + person.id + "</td>" +
+                        "<td>" + escapeHtml(person.nom) + "</td>" +
+                        "<td>" + escapeHtml(person.prenom) + "</td>" +
+                        "<td>" + person.points + "</td>";
+                    tableBody.appendChild(row);
+                    totalPoints += Number(person.points);
+                });
+
+                document.getElementById("person-count").textContent =
+                    persons.length + " ligne(s)";
+                document.getElementById("total-points").textContent =
+                    "Total point(s): " + totalPoints;
+            } catch (error) {
+                document.getElementById("persons-body").innerHTML =
+                    '<tr><td colspan="4">Erreur lors du chargement des personnes.</td></tr>';
+                console.error("Erreur dataJson.php :", error);
+            }
+        }
+
+        // Echappement minimal pour éviter l'injection HTML des valeurs affichées.
+        function escapeHtml(value) {
+            const div = document.createElement("div");
+            div.textContent = value;
+            return div.innerHTML;
+        }
+
+        loadPersons();
+    </script>
+</body>
+</html>
